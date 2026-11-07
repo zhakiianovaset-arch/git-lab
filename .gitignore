@@ -1,0 +1,22 @@
+# Зависимости Node.js
+node_modules/
+
+# Логи
+*.log
+npm-debug.log*
+
+# Секреты и локальные настройки
+.env
+.env.local
+
+# Служебные файлы Windows
+Thumbs.db
+desktop.ini
+
+# Видео и аудио — слишком тяжёлые для Git
+*.mp4
+*.wav
+*.gif
+
+# Кэш Whisper и моделей
+*.bin
