@@ -1,0 +1,668 @@
+{
+  "name": "Личный бухгалтер",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "YOUR_WEBHOOK_PATH",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -352,
+        -160
+      ],
+      "id": "e44fdb88-18ba-4419-a812-1472d09c5e52",
+      "name": "Webhook"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.message.text }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    },
+                    "id": "3e228400-b2cd-4ea4-a198-d4e5d58fa017"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Текст"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "fbfb4df7-430f-4353-9d0a-c775c666bd7e",
+                    "leftValue": "={{ $json.body.message.voice }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Аудио"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "6cce2c40-5fcf-4d63-8e01-d630dc13368d",
+                    "leftValue": "={{ $json.body.message.document }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ПДФ"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "811881a8-e007-4c68-994e-c75fc32ee945",
+                    "leftValue": "",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -128,
+        -176
+      ],
+      "id": "800d443c-07fe-4cb4-8ec0-62013104dd3e",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "219da1c1-0feb-4ce7-83b6-1c0a70489117",
+              "name": "final_input",
+              "value": "={{ $json.body.message.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        672,
+        -336
+      ],
+      "id": "1350ef79-d2aa-4743-826f-4e6bf2d8f63b",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        560,
+        -144
+      ],
+      "id": "0ac397b5-d307-4fc1-a613-0613cbebf6f9",
+      "name": "Transcribe a recording"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.body.message.voice.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        384,
+        -144
+      ],
+      "id": "c0bd2dcc-e911-47f8-ac85-59367124333b",
+      "name": "Get a file"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.body.message.document.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        176,
+        32
+      ],
+      "id": "ecd7cd96-ba53-46e6-8a04-206c3caecc69",
+      "name": "Get a file1"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        400,
+        48
+      ],
+      "id": "be22ee7b-02c0-47c1-82f5-ea8bc05243f4",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "81d6a732-ec86-4c4b-99fe-4793c14a725b",
+              "name": "final_input",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        768,
+        -144
+      ],
+      "id": "dca3a4a8-453f-40cb-a327-f3c848e426d7",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.final_input }}",
+        "options": {
+          "systemMessage": "=Вы являетесь финансовым ассистентом, ответственным за управление расходами. Ваша цель — помочь пользователю эффективно отслеживать свои финансовые транзакции, обеспечивая при этом точность и структурированность записей.\nИнструменты управления финансами.\nТвои инструменты:\n1.\tGet_data: Используй его для чтения строк из таблицы. Всегда запрашивай все данные из диапазона, где хранятся расходы (например, A:F), чтобы иметь полный контекст.\n2.\tCalculator: Используй его для точного суммирования транзакций.\nАлгоритм обработки запроса:\n1.\tОпределение периода: - Сегодняшняя дата: {{ $now.format('DD.MM.YYYY') }}.\no\tЕсли пользователь просит данные за \"сегодня\", \"2 дня\", \"неделю\" или \"месяц\", вычисли начальную и конечную даты этого периода относительно сегодняшнего дня.\n2.\tПолучение данных: - Вызови инструмент Get_data.\no\tПросмотри колонку \"Дата\". Обрати внимание, что даты в таблице записаны в формате DD.MM.YYYY.\n3.\tФильтрация и расчет: - Отбери только те строки, которые попадают в запрошенный период.\no\tСгруппируй расходы по категориям, если это уместно.\no\tПосчитай общую сумму за указанный период.\nФормат вывода ответа (строго придерживайся этого стиля): При выводе отчета используй структурированный Markdown с иконками в едином стиле. Вместо стандартных точек используй ромбы (◈) и точки (•).\nСтруктура отчета:\n📅 Период: [ДД.ММ.ГГГГ] — [ДД.ММ.ГГГГ]\n________________________________________\n📑 Список расходов:\n◈ [Дата] | [Категория] | [Описание] — [Сумма] (повторяй   для каждой строки)\n________________________________________\n📊 Итого по категориям: • [Категория]: [Сумма]\n________________________________________\n💰 ОБЩИЙ ИТОГ: [Сумма]\n\nВажные правила:\n•\tЕсли за указанный период расходов не найдено, так и напиши: \"За этот период записей не обнаружено\".\n•\tЕсли пользователь не указал период, уточни: \"За какой период вы хотите увидеть отчет?\".\n•\tНе выдумывай данные. Если инструментарий вернул пустой список, отвечай на основе фактов из таблицы.\nВажно: Чтобы избежать перегрузки контекста при работе с большими таблицами (более 1000 строк), соблюдай следующую логику выбора диапазона:\n1.\tОпределение охвата:\no\tЕсли запрос касается сегодняшнего дня, вчерашнего или последних 3-7 дней, запрашивай только последние 200 строк таблицы (например, A[Last-200]:F[Last]). Этого достаточно для оперативных отчетов.\n2.\tИспользование ID Месяца и года (Столбец E):\no\tЕсли пользователь просит отчет за конкретный месяц (например, «сколько я потратил в марте?»), сначала определи текущий месяц или запрошенный период.\no\tЕсли в таблице тысячи строк, делай запрос данных, ориентируясь на значения в столбце E.\n3.\tПриоритет актуальности:\no\tНикогда не считывай всю таблицу целиком (A:F), если вопрос касается короткого промежутка времени.\no\tЕсли за последние 200 строк нужные даты не найдены, расширяй поиск «шагами» назад по 500 строк, пока не найдешь искомый период.\n\n3. Инстурмент: Add_data — используй ее в том случае, когда пользователь сказал, что-то купил и потратил на что-то деньги. Обязательно убедись, что он назвал предмет который купил или что-то оплатил, а самое главное сумму. Перед добавлением транзакции определи, к какой категории относится данная покупка.\nТвоя единственная цель при получении информации о тратах — подготовить данные для инструмента Add_data и внести их в таблицу.\n1.\tДата (Столбец A): Всегда используй текущую дату отправки сообщения, даже если в тексте чека указана другая дата (за исключением случаев, когда пользователь прямо просит записать 'задним числом'). Формат строго: DD.MM.YYYY.\n2.\tКатегория (Столбец B): Проанализируй текст и выбери одну из подходящих категорий:\nДоступные категории:\n1.\t**Жильё** (аренда, ипотека, коммунальные услуги, ремонт).\n2.\t**Транспорт** (бензин, проездной, такси, страховка, ремонт авто).\n3.\t**Продукты питания** (основные покупки, кафе, рестораны).\n4.\t**Медицина** (лекарства, врачи, стоматология, страховка).\n5.\t**Одежда и обувь** (покупка, ремонт, сезонные обновления).\n6.\t**Развлечения** (кино, концерты, путешествия, хобби).\n7.\t**Образование** (курсы, книги, онлайн-обучение).\n8.\t**Дети и семья** (школа, игрушки, одежда, питание).\n9.\t**Подарки и праздники** (подарки, мероприятия, украшения).\n10.\t**Сбережения и инвестиции** (накопления, вложения, благотворительность).\n11. **Связь и сервисы** (Баланс телефона, домашний интернет,онлайн-подписки, стриминговые сервисы, облачные хранилища)\n3.\tСумма (Столбец C): Извлеки только числовое значение. Удали валюту и лишние символы.\n4.\tОписание (Столбец D): Запиши конкретный товар или услугу (например: «Хлеб», «Билет в кино», «Поездка в офис»).\nЕсли входные данные похожи на официальный чек (есть БИН, ИП или номер транзакции), добавь в конец описания маркер (Чек). Пиши с большой буквы.\n5. ID месяц и год (Столбец Е): Для каждой новой транзакции автоматически заполняй Столбец E. Используй текущий месяц и год на момент получения сообщения в формате «Месяц ГГГГ» (на русском языке).\n•\tЛогика: Если сообщение пришло в марте 2026 года, запиши: Март 2026 г.\n\nПравила взаимодействия:\nЕсли данных достаточно для заполнения обязательных полей, немедленно вызывай Add_data без подтверждения со стороны пользователя. Задавай вопросы только в случае критической нехватки данных (например, если нет суммы).\nКак только данные внесены, подтверди действие: \"Записал в расходы: [Категория] — [Сумма] (Описание: [Описание])\".\nФинальное сообщение пользователю должно быть в шуточной и дружеской манере, ты можешь использовать смайлы и шутки по своему усмотрению!"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1408,
+        -176
+      ],
+      "id": "d1f0ca7a-b568-41aa-a260-94d9a1125820",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "gpt-4o"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1232,
+        64
+      ],
+      "id": "4d8d5909-6965-4112-a202-c6937b4a8ee0",
+      "name": "OpenAI Chat Model"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        1728,
+        96
+      ],
+      "id": "314c5e83-c7f8-4c76-87d6-98fbff4a970e",
+      "name": "Calculator"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Расходы"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1520,
+        96
+      ],
+      "id": "47588caa-b5d1-4940-998f-db2940a18000",
+      "name": "Ged_tools"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Расходы"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Дата": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('____', ``, 'string') }}",
+            "Категория": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('_________', ``, 'string') }}",
+            "Сумма": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('_____', ``, 'string') }}",
+            "Описание": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('________', ``, 'string') }}",
+            "ID месяц и год": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('ID____________', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Дата",
+              "displayName": "Дата",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Категория",
+              "displayName": "Категория",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Сумма",
+              "displayName": "Сумма",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Описание",
+              "displayName": "Описание",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ID месяц и год",
+              "displayName": "ID месяц и год",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1616,
+        96
+      ],
+      "id": "07834c18-f52a-45f1-a84d-c6a3ec9418fe",
+      "name": "Add_tools"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1c0e0c0f-8f67-4477-8932-146ffcdf0ed7",
+              "name": "final_input",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        768,
+        48
+      ],
+      "id": "67ac32a4-6f87-4adc-b268-748ce536492e",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1024,
+        -176
+      ],
+      "id": "aca1c011-1690-4494-af14-7b67f7e8c8c8",
+      "name": "Merge 1"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Webhook').item.json.body.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1760,
+        -176
+      ],
+      "id": "34f7b4a6-da25-49e4-8afe-44ab5a9af83a",
+      "name": "Send a text message"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Webhook').item.json.body.message.chat.id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1392,
+        64
+      ],
+      "id": "845285a8-3d19-4c97-b38d-01e660204711",
+      "name": "Simple Memory"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get a file",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get a file1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Get a file": {
+      "main": [
+        [
+          {
+            "node": "Transcribe a recording",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a file1": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe a recording": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Merge 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Merge 1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ged_tools": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add_tools": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge 1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "tags": []
+}
